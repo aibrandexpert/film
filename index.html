@@ -11,7 +11,9 @@ const sag=o=>f.contentWindow.postMessage(yt?JSON.stringify(o):{...o,"x-tiktok-pl
 const tu=(y,x,w)=>sag(yt?{event:"command",func:y,args:w==null?[]:[w,true]}:{type:x,value:w});
 f.onload=()=>{if(yt){sag({event:"listening"});setTimeout(()=>sag({event:"listening"}),1500)}else sag({type:"unMute"})};
 addEventListener("message",e=>{if(e.source!==f.contentWindow)return;let d=e.data;try{if(typeof d=="string")d=JSON.parse(d)}catch(x){return}
-const z=d.info&&d.info.currentTime!=null?d.info.currentTime:d.type=="onCurrentTime"&&d.value?d.value.currentTime:null;if(z!=null)zeit=z;if(!yt&&d.type=="onPlayerReady")sag({type:"unMute"})});
+const z=d.info&&d.info.currentTime!=null?d.info.currentTime:d.type=="onCurrentTime"&&d.value?d.value.currentTime:null;if(z!=null)zeit=z;// TikTok schaltet sich beim Start selbst stumm. Ob man es hört, entscheidet OBS.
+if(!yt&&(d.type=="onPlayerReady"||d.type=="onMute"&&d.value||d.type=="onStateChange"&&d.value==1))setTimeout(()=>sag({type:"unMute"}),150)});
+if(!yt)for(const s of[1,2,3,5,8])setTimeout(()=>sag({type:"unMute"}),s*1000);
 // Befehle von OBS (obs-browser, emit_event)
 addEventListener("film",e=>{const d=e.detail||{};
 if(d.tu=="spring"){zeit=Math.max(0,zeit+d.um);tu("seekTo","seekTo",zeit)}
