@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Player</title><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style></head><body><script>
+// Zeigt ein YouTube- oder TikTok-Video im offiziellen Player. ?a=tt&i=<Nummer> oder ?a=yt&i=<Kennung>&t=<Sekunden>
+const q=new URLSearchParams(location.search),yt=q.get("a")=="yt",i=q.get("i")||"",t=parseInt(q.get("t"))||0;let zeit=0,pause=false;
+if(yt?/^[\w-]{11}$/.test(i):/^\d{8,25}$/.test(i)){
+const f=document.createElement("iframe");f.allow="autoplay; encrypted-media; fullscreen";f.referrerPolicy="strict-origin-when-cross-origin";
+f.src=yt?`https://www.youtube-nocookie.com/embed/${i}?autoplay=1&playsinline=1&rel=0&controls=0&enablejsapi=1&start=${t}`:`https://www.tiktok.com/player/v1/${i}?autoplay=1&loop=1&rel=0&description=0&music_info=0`;
+document.body.append(f);
+const sag=o=>f.contentWindow.postMessage(yt?JSON.stringify(o):{...o,"x-tiktok-player":true},"*");
+const tu=(y,x,w)=>sag(yt?{event:"command",func:y,args:w==null?[]:[w,true]}:{type:x,value:w});
+f.onload=()=>{if(yt){sag({event:"listening"});setTimeout(()=>sag({event:"listening"}),1500)}else sag({type:"unMute"})};
+addEventListener("message",e=>{if(e.source!==f.contentWindow)return;let d=e.data;try{if(typeof d=="string")d=JSON.parse(d)}catch(x){return}
+const z=d.info&&d.info.currentTime!=null?d.info.currentTime:d.type=="onCurrentTime"&&d.value?d.value.currentTime:null;if(z!=null)zeit=z;if(!yt&&d.type=="onPlayerReady")sag({type:"unMute"})});
+// Befehle von OBS (obs-browser, emit_event)
+addEventListener("film",e=>{const d=e.detail||{};
+if(d.tu=="spring"){zeit=Math.max(0,zeit+d.um);tu("seekTo","seekTo",zeit)}
+if(d.tu=="hin"){zeit=d.t;tu("seekTo","seekTo",zeit)}
+if(d.tu=="pause"){pause=!pause;pause?tu("pauseVideo","pause"):tu("playVideo","play")}});
+}
+</script></body></html>
